@@ -96,6 +96,6 @@ window.SITE = {
   //    subject (text), message (text), created_at (timestamptz default now())
   // 3. Enable Row Level Security and add an INSERT policy for anon.
   // 4. Paste your project URL and anon key below.
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://yhvwjbtmcpqfefzjmsix.supabase.co',
+  supabaseAnonKey: 'sb_publishable_ocVEl6J6bl8QdAmsLqED7A_GecKltNC'
 };
