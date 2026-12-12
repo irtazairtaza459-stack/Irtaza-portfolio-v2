@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Projects by Irtaza — web projects and experiments." />
+  <meta name="theme-color" content="#1F1F1D" />
+  <title>Projects — Irtaza</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Irtaza home">
+        <span class="brand-mark">I</span>
+        <span class="brand-name">Irtaza<span>.</span></span>
+      </a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>Home</a>
+        <a href="about.html" data-nav>About</a>
+        <a href="skills.html" data-nav>Skills</a>
+        <a href="projects.html" data-nav>Projects</a>
+        <a href="contact.html" class="nav-cta" data-nav>Let's talk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head container">
+      <p class="eyebrow reveal">Projects</p>
+      <h1 class="reveal">Things I've built.</h1>
+      <p class="lead reveal">
+        A small but real collection. Each project taught me something new — and this list will keep growing.
+      </p>
+    </section>
+
+    <section class="section" style="padding-top: 32px;">
+      <div class="container">
+        <div class="projects-grid">
+          <article class="project-feature reveal">
+            <div class="project-visual">
+              <img src="images/project-doseiq.svg" alt="DoseIQ project preview" loading="lazy" />
+            </div>
+            <div class="project-body">
+              <span class="project-tag">Featured project</span>
+              <h3>DoseIQ</h3>
+              <p>
+                A medication safety app for Pakistan. It scans a prescription photo, identifies the medicine,
+                and explains drug interactions, timing, missed doses and emergency alerts in Urdu and English.
+                Built for the Alibaba Cloud AI Hackathon Pakistan 2026.
+              </p>
+              <ul class="tags">
+                <li>Node.js</li>
+                <li>Express</li>
+                <li>React</li>
+                <li>Vite</li>
+                <li>Tesseract.js</li>
+                <li>Web Speech API</li>
+              </ul>
+              <div class="project-links">
+                <a href="https://doseiq-black.vercel.app" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Live demo <span class="arrow">&rarr;</span></a>
+                <a href="https://github.com/irtazairtaza459-stack/Doseiq" class="link-arrow" target="_blank" rel="noopener noreferrer">View on GitHub <span class="arrow">&rarr;</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="reveal" style="margin-top: 40px; padding: 32px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center;">
+          <p class="muted" style="margin:0; font-size: 1rem;">
+            More projects are on the way. I'm learning and building every week.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" style="padding-bottom: 88px;">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <div>
+            <p class="eyebrow cta-label">Get in touch</p>
+            <h2>Have a project in mind?</h2>
+            <p>I'm open to learning opportunities, collaborations, and small projects.</p>
+          </div>
+          <a href="contact.html" class="btn btn-primary">Send a message <span class="arrow">&rarr;</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark">I</span>
+            <span class="brand-name">Irtaza<span>.</span></span>
+          </a>
+          <p>Commerce student and web enthusiast from Karachi, Pakistan. Building simple things with care.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="skills.html">Skills</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="mailto:irtazairtaza459@gmail.com">irtazairtaza459@gmail.com</a></li>
+            <li><a href="https://github.com/irtazairtaza459-stack" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/irtaza-undefined-07342842a" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="year"></span> Irtaza. Built with care.</span>
+        <span>Karachi, Pakistan</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

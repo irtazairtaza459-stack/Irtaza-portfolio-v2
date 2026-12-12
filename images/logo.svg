@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Irtaza logo">
+  <defs>
+    <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6c8cff" />
+      <stop offset="0.55" stop-color="#8f7bff" />
+      <stop offset="1" stop-color="#b06cff" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#logoGradient)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+  <path d="M25 17h14M32 17v30M25 47h14" fill="none" stroke="#0a0e1a" stroke-width="5.5" stroke-linecap="round" />
+  <circle cx="46" cy="17" r="4.5" fill="#38e8c0" />
+</svg>

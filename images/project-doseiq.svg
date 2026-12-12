@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="DoseIQ medication safety app preview">
+  <defs>
+    <linearGradient id="dbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06131b" />
+      <stop offset="0.55" stop-color="#081624" />
+      <stop offset="1" stop-color="#0a0f24" />
+    </linearGradient>
+    <linearGradient id="dpaper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fbff" />
+      <stop offset="1" stop-color="#dce7f5" />
+    </linearGradient>
+    <linearGradient id="daccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38e8c0" />
+      <stop offset="1" stop-color="#6c8cff" />
+    </linearGradient>
+    <linearGradient id="dpill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd166" />
+      <stop offset="1" stop-color="#ff8f6b" />
+    </linearGradient>
+    <radialGradient id="dglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#38e8c0" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#38e8c0" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#dbg)" />
+  <circle cx="120" cy="80" r="190" fill="url(#dglow)" />
+  <circle cx="580" cy="350" r="170" fill="#6c8cff" opacity="0.12" />
+
+  <!-- ============ PRESCRIPTION PAPER ============ -->
+  <g transform="rotate(-7 180 210)">
+    <rect x="58" y="72" width="236" height="280" rx="14" fill="url(#dpaper)" />
+    <rect x="58" y="72" width="236" height="280" rx="14" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
+
+    <!-- header -->
+    <rect x="80" y="96" width="120" height="10" rx="5" fill="#0e2233" opacity="0.85" />
+    <rect x="80" y="114" width="74" height="6" rx="3" fill="#0e2233" opacity="0.35" />
+    <line x1="80" y1="136" x2="272" y2="136" stroke="#0e2233" stroke-opacity="0.15" stroke-width="1.5" />
+
+    <!-- handwriting lines -->
+    <path d="M82 162c12-7 20 5 32-1s18 6 30-2 16 5 26-1" fill="none" stroke="#173a56" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+    <path d="M82 188c10-6 18 4 28-1s20 7 30-2 18 4 28-1" fill="none" stroke="#173a56" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+    <path d="M82 214c14-6 22 6 34-1s20 5 32-2" fill="none" stroke="#173a56" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+    <path d="M82 240c9-5 16 4 26-1s16 4 26-1" fill="none" stroke="#173a56" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+
+    <!-- stamp -->
+    <circle cx="238" cy="296" r="26" fill="none" stroke="#38b39a" stroke-width="2" opacity="0.65" />
+    <path d="M226 296l8 8 16-18" fill="none" stroke="#38b39a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+    <rect x="80" y="288" width="86" height="6" rx="3" fill="#0e2233" opacity="0.25" />
+    <rect x="80" y="304" width="60" height="6" rx="3" fill="#0e2233" opacity="0.18" />
+  </g>
+
+  <!-- scan corners -->
+  <g fill="none" stroke="#38e8c0" stroke-width="4" stroke-linecap="round" opacity="0.95">
+    <path d="M40 118V84a14 14 0 0 1 14-14h34" />
+    <path d="M300 70h26a14 14 0 0 1 14 14v30" />
+    <path d="M40 302v30a14 14 0 0 0 14 14h30" />
+    <path d="M340 302v32a14 14 0 0 1-14 14h-30" />
+  </g>
+  <line x1="46" y1="212" x2="334" y2="212" stroke="#38e8c0" stroke-width="2.5" opacity="0.55" />
+
+  <!-- pill capsule -->
+  <g transform="rotate(-28 316 318)">
+    <rect x="282" y="300" width="76" height="34" rx="17" fill="url(#dpill)" />
+    <path d="M320 300h-21a17 17 0 0 0 0 34h21z" fill="#ffffff" opacity="0.85" />
+    <rect x="292" y="306" width="16" height="5" rx="2.5" fill="#ffffff" opacity="0.7" />
+  </g>
+
+  <!-- ============ PHONE ============ -->
+  <g>
+    <rect x="388" y="30" width="204" height="340" rx="30" fill="#0b1020" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+    <rect x="400" y="52" width="180" height="296" rx="20" fill="#081018" />
+    <rect x="466" y="40" width="48" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
+
+    <!-- app header -->
+    <text x="414" y="86" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#e9edf7">DoseIQ</text>
+    <text x="414" y="103" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="8" font-weight="600" fill="#98a3ba">MEDICINE SAFETY</text>
+    <rect x="528" y="74" width="38" height="18" rx="9" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.14)" />
+    <text x="547" y="87" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="8" font-weight="700" fill="#98a3ba">EN/UR</text>
+
+    <!-- safety badge -->
+    <rect x="414" y="118" width="126" height="30" rx="15" fill="rgba(61,220,151,0.14)" stroke="rgba(61,220,151,0.35)" />
+    <circle cx="431" cy="133" r="7" fill="#3ddc97" />
+    <path d="M427.5 133l2.6 2.6 4.6-5" fill="none" stroke="#04140d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="445" y="137" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="9" font-weight="700" fill="#a9f2d0">Safe to take</text>
+
+    <!-- rows -->
+    <g>
+      <rect x="414" y="162" width="152" height="38" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.09)" />
+      <circle cx="433" cy="181" r="9" fill="rgba(108,140,255,0.25)" />
+      <rect x="449" y="173" width="86" height="6" rx="3" fill="rgba(255,255,255,0.5)" />
+      <rect x="449" y="185" width="58" height="5" rx="2.5" fill="rgba(255,255,255,0.22)" />
+    </g>
+    <g>
+      <rect x="414" y="208" width="152" height="38" rx="10" fill="rgba(255,209,102,0.07)" stroke="rgba(255,209,102,0.25)" />
+      <circle cx="433" cy="227" r="9" fill="rgba(255,209,102,0.22)" />
+      <rect x="449" y="219" width="74" height="6" rx="3" fill="rgba(255,255,255,0.5)" />
+      <rect x="449" y="231" width="50" height="5" rx="2.5" fill="rgba(255,255,255,0.22)" />
+    </g>
+    <g>
+      <rect x="414" y="254" width="152" height="38" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.09)" />
+      <circle cx="433" cy="273" r="9" fill="rgba(56,232,192,0.22)" />
+      <rect x="449" y="265" width="92" height="6" rx="3" fill="rgba(255,255,255,0.5)" />
+      <rect x="449" y="277" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.22)" />
+    </g>
+
+    <!-- CTA -->
+    <rect x="414" y="306" width="152" height="30" rx="15" fill="url(#daccent)" />
+    <text x="490" y="325" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="9" font-weight="800" fill="#04140d">Scan prescription</text>
+  </g>
+
+  <!-- floating shield -->
+  <g>
+    <circle cx="372" cy="118" r="24" fill="#0b1020" stroke="rgba(56,232,192,0.45)" stroke-width="1.5" />
+    <path d="M372 106l11 4v9c0 7-5 11-11 14-6-3-11-7-11-14v-9z" fill="rgba(56,232,192,0.18)" stroke="#38e8c0" stroke-width="1.8" />
+    <path d="M366.5 119l4 4 8-8" fill="none" stroke="#38e8c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

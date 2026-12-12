@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Irtaza — send a message for projects, collaboration, or questions." />
+  <meta name="theme-color" content="#1F1F1D" />
+  <title>Contact — Irtaza</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Irtaza home">
+        <span class="brand-mark">I</span>
+        <span class="brand-name">Irtaza<span>.</span></span>
+      </a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>Home</a>
+        <a href="about.html" data-nav>About</a>
+        <a href="skills.html" data-nav>Skills</a>
+        <a href="projects.html" data-nav>Projects</a>
+        <a href="contact.html" class="nav-cta" data-nav>Let's talk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head container">
+      <p class="eyebrow reveal">Contact</p>
+      <h1 class="reveal">Let's talk.</h1>
+      <p class="lead reveal">
+        A project, a question, or just a hello — send a message. It goes straight to my inbox and I reply quickly.
+      </p>
+    </section>
+
+    <section class="section" style="padding-top: 32px;">
+      <div class="container contact-layout">
+        <!-- Info panel -->
+        <aside class="contact-panel reveal">
+          <p class="eyebrow">Contact info</p>
+          <h2>Get in touch</h2>
+          <p>Feel free to reach out through the form or directly via email.</p>
+
+          <ul class="contact-list">
+            <li>
+              <span class="contact-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z" fill="none" stroke="none"/><path d="M4 6h16v12H4z"/><path d="m22 6-10 7L2 6"/></svg>
+              </span>
+              <div>
+                <span class="label">Email</span>
+                <a href="mailto:irtazairtaza459@gmail.com">irtazairtaza459@gmail.com</a>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div>
+                <span class="label">Location</span>
+                <span class="value">Karachi, Pakistan</span>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </span>
+              <div>
+                <span class="label">Availability</span>
+                <span class="value">Available for new projects and collaboration</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="social-row">
+            <a class="social-pill" href="https://github.com/irtazairtaza459-stack" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span>
+            </a>
+            <a class="social-pill" href="https://www.linkedin.com/in/irtaza-undefined-07342842a" target="_blank" rel="noopener noreferrer">
+              <span>LinkedIn</span>
+            </a>
+            <a class="social-pill" href="mailto:irtazairtaza459@gmail.com">
+              <span>Email</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- Form -->
+        <div class="form-card reveal reveal-delay-1">
+          <p class="eyebrow">Send a message</p>
+          <h2>Write to me</h2>
+          <p>Fill in the form and I'll get back to you as soon as I can.</p>
+
+          <form id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="name">Your name</label>
+                <input type="text" id="name" name="name" placeholder="e.g. Ali Khan" autocomplete="name" required />
+              </div>
+              <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="subject">Subject <span class="opt">(optional)</span></label>
+              <input type="text" id="subject" name="subject" placeholder="What is it about?" />
+            </div>
+
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="6" placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+              Send message <span class="arrow">&rarr;</span>
+            </button>
+
+            <p class="form-hint">Your message will be sent directly to my Gmail inbox. Your email will not be shared.</p>
+            <div id="formStatus" class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark">I</span>
+            <span class="brand-name">Irtaza<span>.</span></span>
+          </a>
+          <p>Commerce student and web enthusiast from Karachi, Pakistan. Building simple things with care.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="skills.html">Skills</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="mailto:irtazairtaza459@gmail.com">irtazairtaza459@gmail.com</a></li>
+            <li><a href="https://github.com/irtazairtaza459-stack" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/irtaza-undefined-07342842a" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="year"></span> Irtaza. Built with care.</span>
+        <span>Karachi, Pakistan</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
