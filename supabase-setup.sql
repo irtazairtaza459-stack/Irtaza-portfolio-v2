@@ -13,11 +13,11 @@ create table if not exists public.messages (
 -- 2) Enable Row Level Security
 alter table public.messages enable row level security;
 
--- 3) Allow anyone (anon) to INSERT messages from the public contact form
+-- 3) Allow anyone (anon/public) to INSERT messages from the public contact form
 drop policy if exists "Allow public insert" on public.messages;
 create policy "Allow public insert" on public.messages
   for insert
-  to anon
+  to anon, authenticated
   with check (true);
 
 -- 4) Allow authenticated admin users to READ messages (dashboard)
