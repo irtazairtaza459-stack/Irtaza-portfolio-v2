@@ -87,8 +87,8 @@ window.SITE = {
 
   // ---- SUPABASE (handles database, auth, realtime, edge functions) ----
   // Project URL + publishable (anon) key from: Supabase Dashboard -> Settings -> API
-  supabaseUrl: 'https://yhvwjbtmcpqfefzjmsix.supabase.co',
-  supabaseAnonKey: 'sb_publishable_ocVEl6J6bl8QdAmsLqED7A_GecKltNC',
+  supabaseUrl: 'https://mkhjmoepwzmwtlqjuysc.supabase.co',
+  supabaseAnonKey: 'sb_publishable_6uX4T2_xS6Lwixdi7ZuCuQ_fISyjXGv',
 
   // Where contact email notifications should go (used by Edge Function)
   notifyEmail: 'irtazairtaza459@gmail.com'
