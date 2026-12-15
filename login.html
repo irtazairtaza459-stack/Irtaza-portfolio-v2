@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Admin login — Irtaza Portfolio" />
+  <meta name="theme-color" content="#1F1F1D" />
+  <title>Login — Irtaza</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Irtaza home">
+        <span class="brand-mark">I</span>
+        <span class="brand-name">Irtaza<span>.</span></span>
+      </a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>Home</a>
+        <a href="about.html" data-nav>About</a>
+        <a href="skills.html" data-nav>Skills</a>
+        <a href="projects.html" data-nav>Projects</a>
+        <a href="contact.html" class="nav-cta" data-nav>Let's talk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head container" style="max-width: 620px;">
+      <p class="eyebrow reveal">Admin</p>
+      <h1 class="reveal">Login</h1>
+      <p class="lead reveal">Sign in to view contact messages in your dashboard. (Powered by Supabase Auth)</p>
+    </section>
+
+    <section class="section" style="padding-top: 24px;">
+      <div class="container" style="max-width: 620px;">
+        <div class="form-card reveal">
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="admin@example.com" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+            <p class="form-hint">Only the portfolio owner can sign in.</p>
+            <div id="loginStatus" class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; <span id="year"></span> Irtaza. Built with care.</span>
+        <span><a href="index.html">Back to home</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/site-data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (async function () {
+      const form = document.getElementById('loginForm');
+      const status = document.getElementById('loginStatus');
+      const btn = document.getElementById('loginBtn');
+      const show = (msg, type) => { status.textContent = msg; status.className = 'form-status show ' + (type || ''); };
+
+      if (!window.sb) { show('Supabase is not configured.', 'error'); return; }
+
+      // If already logged in, go to admin
+      const { data: { session } } = await window.sb.auth.getSession();
+      if (session) { window.location.href = 'admin.html'; return; }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        if (!email || !password) { show('Please enter email and password.', 'error'); return; }
+        btn.disabled = true; btn.textContent = 'Signing in...';
+        show('', '');
+        const { error } = await window.sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          show(error.message || 'Login failed.', 'error');
+          btn.disabled = false; btn.textContent = 'Sign in';
+          return;
+        }
+        window.location.href = 'admin.html';
+      });
+    })();
+  </script>
+</body>
+</html>

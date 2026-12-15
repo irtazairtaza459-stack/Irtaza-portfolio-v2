@@ -85,17 +85,11 @@ window.SITE = {
     { title: 'Honest work', detail: 'I show what I know, and I am learning what I do not.' }
   ],
 
-  // ---- CONTACT FORM SETTINGS ----
-  // Messages are sent to this email via FormSubmit (goes to your Gmail inbox).
-  formSubmitEmail: 'irtazairtaza459@gmail.com',
-
-  // Optional: Supabase (messages also saved to a table). Leave empty to skip.
-  // 1. Create a project at https://supabase.com
-  // 2. Create a table named "messages" with columns:
-  //    id (int8, identity, primary key), name (text), email (text),
-  //    subject (text), message (text), created_at (timestamptz default now())
-  // 3. Enable Row Level Security and add an INSERT policy for anon.
-  // 4. Paste your project URL and anon key below.
+  // ---- SUPABASE (handles database, auth, realtime, edge functions) ----
+  // Project URL + publishable (anon) key from: Supabase Dashboard -> Settings -> API
   supabaseUrl: 'https://yhvwjbtmcpqfefzjmsix.supabase.co',
-  supabaseAnonKey: 'sb_publishable_ocVEl6J6bl8QdAmsLqED7A_GecKltNC'
+  supabaseAnonKey: 'sb_publishable_ocVEl6J6bl8QdAmsLqED7A_GecKltNC',
+
+  // Where contact email notifications should go (used by Edge Function)
+  notifyEmail: 'irtazairtaza459@gmail.com'
 };

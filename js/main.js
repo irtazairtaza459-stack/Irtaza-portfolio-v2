@@ -1,5 +1,5 @@
 /**
- * Main JS: nav, reveal animations, skill bars, contact form.
+ * Main JS: nav, reveal animations, skill bars, contact form (Supabase).
  */
 (function () {
   'use strict';
@@ -33,56 +33,43 @@
   const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   document.querySelectorAll('[data-nav]').forEach((a) => {
     const href = (a.getAttribute('href') || '').toLowerCase();
-    if (href === path || (path === '' && href === 'index.html')) {
-      a.classList.add('active');
-    }
+    if (href === path || (path === '' && href === 'index.html')) a.classList.add('active');
   });
 
   // ---------- Reveal on scroll ----------
   const revealEls = document.querySelectorAll('.reveal');
   const show = (el) => el.classList.add('visible');
-
+  function animateBar(bar) {
+    const level = bar.getAttribute('data-level');
+    if (level) bar.style.width = level + '%';
+  }
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           show(entry.target);
-          // animate bars inside
           entry.target.querySelectorAll('.bar-fill[data-level]').forEach(animateBar);
-          if (entry.target.classList && entry.target.classList.contains('bar-fill')) {
-            animateBar(entry.target);
-          }
+          if (entry.target.classList && entry.target.classList.contains('bar-fill')) animateBar(entry.target);
           io.unobserve(entry.target);
         }
       });
     }, { threshold: 0.15 });
-
     revealEls.forEach((el) => io.observe(el));
-
-    // also observe standalone bars
     document.querySelectorAll('.bar-fill[data-level]').forEach((bar) => {
-      if (bar.closest('.reveal')) return; // handled by parent
-      io.observe(bar);
+      if (!bar.closest('.reveal')) io.observe(bar);
     });
   } else {
     revealEls.forEach(show);
     document.querySelectorAll('.bar-fill[data-level]').forEach(animateBar);
   }
 
-  function animateBar(bar) {
-    const level = bar.getAttribute('data-level');
-    if (level) bar.style.width = level + '%';
-  }
-
   // ---------- Footer year ----------
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // ---------- Contact form ----------
+  // ---------- Contact form (Supabase) ----------
   const form = document.getElementById('contactForm');
-  if (form) {
-    form.addEventListener('submit', handleContactSubmit);
-  }
+  if (form) form.addEventListener('submit', handleContactSubmit);
 
   async function handleContactSubmit(e) {
     e.preventDefault();
@@ -93,7 +80,6 @@
     const subject = form.subject.value.trim() || 'New portfolio message';
     const message = form.message.value.trim();
 
-    // basic validation
     const errors = [];
     if (name.length < 2) errors.push('Please enter your name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Please enter a valid email.');
@@ -103,72 +89,43 @@
       return;
     }
 
+    if (!window.sb) {
+      showStatus(status, 'Supabase is not configured. Please add your Supabase URL and key in js/site-data.js.', 'error');
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Sending...';
     showStatus(status, '', '');
 
-    const payload = {
-      name,
-      email,
-      subject,
-      message,
-      _subject: `Portfolio message: ${subject}`,
-      _template: 'table',
-      _captcha: 'false'
-    };
-
     try {
-      // 1) Send to Gmail inbox via FormSubmit (AJAX)
-      const recipient = (window.SITE && window.SITE.formSubmitEmail) || 'irtazairtaza459@gmail.com';
-      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
+      // 1) Save message to Supabase Database
+      const { error: dbError } = await window.sb
+        .from('messages')
+        .insert([{ name, email, subject, message }]);
+      if (dbError) throw dbError;
+
+      // 2) Call Supabase Edge Function to send email notification to Gmail inbox
+      const notifyEmail = (window.SITE && window.SITE.notifyEmail) || 'irtazairtaza459@gmail.com';
+      const { error: fnError } = await window.sb.functions.invoke('send-contact-email', {
+        body: { name, email, subject, message, to: notifyEmail }
       });
-
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error('FormSubmit failed: ' + t);
+      if (fnError) {
+        // Message is already saved in DB; email function may not be deployed yet
+        console.warn('Email function error:', fnError);
+        showStatus(status, 'Message saved successfully! (Email notification will work after Edge Function setup.)', 'success');
+        form.reset();
+        return;
       }
-
-      // 2) Optional: also save to Supabase if configured
-      await saveToSupabase({ name, email, subject, message });
 
       form.reset();
       showStatus(status, 'Thank you! Your message has been sent. I will reply to you soon.', 'success');
     } catch (err) {
       console.error(err);
-      // Fallback: open mail client
-      showStatus(status, 'Could not send automatically right now. Opening your email app as a fallback...', 'error');
-      const mailto = `mailto:${encodeURIComponent((window.SITE && window.SITE.email) || 'irtazairtaza459@gmail.com')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message)}`;
-      setTimeout(() => { window.location.href = mailto; }, 800);
+      showStatus(status, 'Could not send message right now. Please try again or email me directly.', 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Send message';
-    }
-  }
-
-  async function saveToSupabase({ name, email, subject, message }) {
-    const url = window.SITE && window.SITE.supabaseUrl;
-    const key = window.SITE && window.SITE.supabaseAnonKey;
-    if (!url || !key) return; // not configured, skip silently
-    try {
-      const endpoint = url.replace(/\/$/, '') + '/rest/v1/messages';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': key,
-          'Authorization': 'Bearer ' + key,
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({ name, email, subject, message })
-      });
-      if (!res.ok) {
-        console.warn('Supabase save failed:', await res.text());
-      }
-    } catch (err) {
-      console.warn('Supabase save error:', err);
     }
   }
 

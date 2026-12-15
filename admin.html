@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Admin dashboard — Irtaza Portfolio" />
+  <meta name="theme-color" content="#1F1F1D" />
+  <title>Dashboard — Irtaza</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .dash-top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom: 28px; }
+    .dash-meta { color: var(--muted); font-size: 0.92rem; }
+    .msg-list { display:flex; flex-direction:column; gap:16px; }
+    .msg-card { background: var(--surface); border:1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+    .msg-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:10px; }
+    .msg-name { font-weight: 700; font-size: 1rem; }
+    .msg-email { color: var(--accent); font-size: 0.88rem; word-break: break-word; }
+    .msg-subject { font-weight: 600; margin-bottom: 6px; }
+    .msg-body { color: var(--muted); white-space: pre-wrap; margin:0; line-height:1.75; }
+    .msg-time { color: var(--muted); font-size: 0.8rem; }
+    .msg-actions { margin-top: 14px; display:flex; gap:10px; }
+    .btn-danger { background:#FBEAE8; color:#9A3A2A; border:1px solid #F0D0CA; padding:8px 14px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .btn-danger:hover { background:#F5DAD6; }
+    .empty { padding: 40px 24px; text-align:center; color: var(--muted); background: var(--surface); border:1px dashed var(--line-strong); border-radius: 16px; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; background: var(--green-pale); color: var(--green); border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .pill .dot { width:7px; height:7px; background:#4CAF7A; border-radius:50%; box-shadow:none; animation:pulse 2.4s infinite; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Irtaza home">
+        <span class="brand-mark">I</span>
+        <span class="brand-name">Irtaza<span>.</span></span>
+      </a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>Home</a>
+        <a href="about.html" data-nav>About</a>
+        <a href="projects.html" data-nav>Projects</a>
+        <a href="contact.html" data-nav>Contact</a>
+        <a href="#" id="logoutBtn" class="nav-cta">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head container">
+      <p class="eyebrow reveal">Dashboard</p>
+      <h1 class="reveal">Messages</h1>
+      <p class="lead reveal">Contact form messages from your portfolio. Powered by Supabase (Database + Auth + Realtime).</p>
+    </section>
+
+    <section class="section" style="padding-top: 24px;">
+      <div class="container">
+        <div class="dash-top reveal">
+          <div>
+            <span class="pill"><span class="dot"></span> Realtime connected</span>
+            <p class="dash-meta" style="margin-top:10px;">Signed in as: <strong id="userEmail">...</strong></p>
+          </div>
+          <div class="dash-meta"><span id="msgCount">0</span> message(s)</div>
+        </div>
+
+        <div id="dashStatus" class="form-status" aria-live="polite"></div>
+        <div id="messages" class="msg-list reveal">
+          <div class="empty">Loading messages...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; <span id="year"></span> Irtaza. Built with care.</span>
+        <span>Admin dashboard</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/site-data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (async function () {
+      const messagesEl = document.getElementById('messages');
+      const statusEl = document.getElementById('dashStatus');
+      const countEl = document.getElementById('msgCount');
+      const userEmailEl = document.getElementById('userEmail');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      function showStatus(msg, type) {
+        statusEl.textContent = msg;
+        statusEl.className = 'form-status' + (msg ? ' show ' : '') + (type || '');
+      }
+
+      if (!window.sb) {
+        messagesEl.innerHTML = '<div class="empty">Supabase is not configured.</div>';
+        return;
+      }
+
+      // Auth guard
+      const { data: { session } } = await window.sb.auth.getSession();
+      if (!session) { window.location.href = 'login.html'; return; }
+      userEmailEl.textContent = session.user.email || 'admin';
+
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await window.sb.auth.signOut();
+        window.location.href = 'login.html';
+      });
+
+      let messages = [];
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      function render() {
+        countEl.textContent = messages.length;
+        if (!messages.length) {
+          messagesEl.innerHTML = '<div class="empty">No messages yet. When someone uses the contact form, it will appear here in realtime.</div>';
+          return;
+        }
+        messagesEl.innerHTML = messages.map(m => `
+          <article class="msg-card" data-id="${escapeHtml(m.id)}">
+            <div class="msg-head">
+              <div>
+                <div class="msg-name">${escapeHtml(m.name)}</div>
+                <div class="msg-email"><a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a></div>
+              </div>
+              <div class="msg-time">${m.created_at ? new Date(m.created_at).toLocaleString() : ''}</div>
+            </div>
+            <div class="msg-subject">${escapeHtml(m.subject || 'General message')}</div>
+            <p class="msg-body">${escapeHtml(m.message)}</p>
+            <div class="msg-actions">
+              <button class="btn-danger" data-delete="${escapeHtml(m.id)}">Delete</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      async function loadMessages() {
+        const { data, error } = await window.sb
+          .from('messages')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) {
+          showStatus('Could not load messages: ' + error.message + '. (Make sure you ran the SQL setup and are logged in as an admin user.)', 'error');
+          messagesEl.innerHTML = '<div class="empty">Could not load messages.</div>';
+          return;
+        }
+        messages = data || [];
+        render();
+      }
+
+      // Delete handler
+      messagesEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-delete]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete');
+        if (!confirm('Delete this message?')) return;
+        const { error } = await window.sb.from('messages').delete().eq('id', id);
+        if (error) { showStatus('Delete failed: ' + error.message, 'error'); return; }
+        messages = messages.filter(m => String(m.id) !== String(id));
+        render();
+      });
+
+      await loadMessages();
+
+      // Realtime subscription (Supabase Realtime)
+      window.sb.channel('public:messages')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+          messages.unshift(payload.new);
+          render();
+          showStatus('New message received (realtime).', 'success');
+          setTimeout(() => showStatus('', ''), 3000);
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, (payload) => {
+          messages = messages.filter(m => String(m.id) !== String(payload.old.id));
+          render();
+        })
+        .subscribe();
+    })();
+  </script>
+</body>
+</html>
