@@ -121,8 +121,9 @@
       form.reset();
       showStatus(status, 'Thank you! Your message has been sent. I will reply to you soon.', 'success');
     } catch (err) {
-      console.error(err);
-      showStatus(status, 'Could not send message right now. Please try again or email me directly.', 'error');
+      console.error('Contact form error:', err);
+      const msg = (err && (err.message || err.error_description || err.details)) || 'Unknown error';
+      showStatus(status, 'Could not send: ' + msg, 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Send message';
