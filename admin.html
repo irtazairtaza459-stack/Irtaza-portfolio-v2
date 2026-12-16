@@ -95,6 +95,22 @@
           </div>
           <div id="mfaMsg" class="form-status" aria-live="polite"></div>
         </div>
+
+        <div class="form-card reveal" style="margin-top:32px;" id="cmsSection">
+          <p class="eyebrow">CMS</p>
+          <h2 style="font-size:1.6rem;">Site Content (CMS)</h2>
+          <p class="muted">Edit your portfolio content here. This JSON is saved in Supabase and can be loaded by the site. (Simple CMS)</p>
+          <div class="field" style="margin-top:16px;">
+            <label for="cmsJson">Content JSON</label>
+            <textarea id="cmsJson" rows="16" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height:1.6;"></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="loadCmsBtn" type="button">Load from Supabase</button>
+            <button class="btn btn-outline btn-sm" id="saveCmsBtn" type="button">Save to Supabase</button>
+            <button class="btn btn-ghost btn-sm" id="loadLocalCmsBtn" type="button">Load default (from site-data.js)</button>
+          </div>
+          <div id="cmsMsg" class="form-status" aria-live="polite"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -272,6 +288,37 @@
       });
 
       await refreshMfaStatus();
+
+      // ---------- CMS ----------
+      const cmsJson = document.getElementById('cmsJson');
+      const cmsMsg = document.getElementById('cmsMsg');
+      const showCmsMsg = (msg, type) => { cmsMsg.textContent = msg; cmsMsg.className = 'form-status' + (msg ? ' show ' : '') + (type || ''); };
+
+      async function loadCms() {
+        const { data, error } = await window.sb.from('site_content').select('data, updated_at').eq('id', 1).maybeSingle();
+        if (error) { showCmsMsg('Load failed: ' + error.message, 'error'); return; }
+        const value = (data && data.data && Object.keys(data.data).length) ? data.data : window.SITE;
+        cmsJson.value = JSON.stringify(value, null, 2);
+        showCmsMsg('Content loaded.', 'success');
+      }
+
+      async function saveCms() {
+        let parsed;
+        try { parsed = JSON.parse(cmsJson.value); } catch (e) { showCmsMsg('Invalid JSON: ' + e.message, 'error'); return; }
+        const { error } = await window.sb.from('site_content').upsert({ id: 1, data: parsed, updated_at: new Date().toISOString() });
+        if (error) { showCmsMsg('Save failed: ' + error.message, 'error'); return; }
+        showCmsMsg('Saved to Supabase CMS.', 'success');
+      }
+
+      document.getElementById('loadCmsBtn').addEventListener('click', loadCms);
+      document.getElementById('saveCmsBtn').addEventListener('click', saveCms);
+      document.getElementById('loadLocalCmsBtn').addEventListener('click', () => {
+        cmsJson.value = JSON.stringify(window.SITE, null, 2);
+        showCmsMsg('Loaded default content from site-data.js.', 'success');
+      });
+
+      // auto load
+      loadCms();
     })();
   </script>
 </body>

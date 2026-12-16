@@ -45,3 +45,31 @@ begin
     alter publication supabase_realtime add table public.messages;
   end if;
 end $$;
+
+-- 7) CMS content table (one row JSON for site content)
+create table if not exists public.site_content (
+  id int primary key default 1,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_content (id, data)
+values (1, '{}'::jsonb)
+on conflict (id) do nothing;
+
+alter table public.site_content enable row level security;
+
+drop policy if exists "Public read site content" on public.site_content;
+create policy "Public read site content" on public.site_content
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Admin update site content" on public.site_content;
+create policy "Admin update site content" on public.site_content
+  for update to authenticated using (true) with check (true);
+
+drop policy if exists "Admin insert site content" on public.site_content;
+create policy "Admin insert site content" on public.site_content
+  for insert to authenticated with check (true);
+
+grant select on public.site_content to anon, authenticated;
+grant insert, update on public.site_content to authenticated;
