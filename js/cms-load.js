@@ -1,6 +1,6 @@
 /**
  * Simple CMS loader: fetch content from Supabase and override window.SITE.
- * Also updates common elements (email links, brand name text).
+ * Applies key fields to elements with data-cms attributes.
  */
 (async function () {
   if (!window.sb) return;
@@ -12,18 +12,43 @@
       .maybeSingle();
     if (error || !data || !data.data || !Object.keys(data.data).length) return;
 
-    // Merge CMS content over defaults
     window.SITE = Object.assign({}, window.SITE || {}, data.data);
     const s = window.SITE;
 
-    // Update common elements safely
-    document.querySelectorAll('[data-cms="name"]').forEach(el => el.textContent = s.name || el.textContent);
-    document.querySelectorAll('[data-cms="role"]').forEach(el => el.textContent = s.role || el.textContent);
-    document.querySelectorAll('[data-cms="tagline"]').forEach(el => el.textContent = s.tagline || el.textContent);
+    const setText = (key, value) => {
+      if (!value) return;
+      document.querySelectorAll(`[data-cms="${key}"]`).forEach(el => { el.textContent = value; });
+    };
+
+    setText('name', s.name);
+    setText('role', s.role);
+    setText('tagline', s.tagline);
+    setText('location', s.location);
+    setText('availability', s.availability);
+    setText('educationShort', s.educationShort);
+
     document.querySelectorAll('[data-cms="email"]').forEach(el => {
       if (s.email) { el.textContent = s.email; if (el.tagName === 'A') el.href = 'mailto:' + s.email; }
     });
-    document.querySelectorAll('[data-cms="location"]').forEach(el => el.textContent = s.location || el.textContent);
+
+    // Update title/hero name occurrences
+    if (s.name) {
+      document.querySelectorAll('[data-cms="hero-name"]').forEach(el => { el.textContent = s.name; });
+      document.querySelectorAll('[data-cms="brand-name"]').forEach(el => { el.textContent = s.name; });
+    }
+
+    // Stats (if present)
+    if (Array.isArray(s.stats)) {
+      document.querySelectorAll('[data-cms-stat]').forEach((el) => {
+        const idx = Number(el.getAttribute('data-cms-stat'));
+        const stat = s.stats[idx];
+        if (!stat) return;
+        const v = el.querySelector('.stat-value');
+        const l = el.querySelector('.stat-label');
+        if (v && stat.value != null) v.textContent = stat.value;
+        if (l && stat.label != null) l.textContent = stat.label;
+      });
+    }
   } catch (e) {
     console.warn('CMS load skipped:', e);
   }
