@@ -37,22 +37,34 @@
     <section class="page-head container" style="max-width: 620px;">
       <p class="eyebrow reveal">Admin</p>
       <h1 class="reveal">Login</h1>
-      <p class="lead reveal">Sign in to view contact messages in your dashboard. (Powered by Supabase Auth)</p>
+      <p class="lead reveal">Sign in to view contact messages. Protected by Supabase Auth (with MFA support).</p>
     </section>
 
     <section class="section" style="padding-top: 24px;">
       <div class="container" style="max-width: 620px;">
         <div class="form-card reveal">
           <form id="loginForm" novalidate>
-            <div class="field">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" placeholder="admin@example.com" autocomplete="email" required />
+            <div id="passwordStep">
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="admin@example.com" autocomplete="email" required />
+              </div>
+              <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
             </div>
-            <div class="field">
-              <label for="password">Password</label>
-              <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" required />
+
+            <div id="mfaStep" style="display:none;">
+              <p class="muted" style="margin-bottom:16px;">MFA is enabled. Enter the 6-digit code from your authenticator app.</p>
+              <div class="field">
+                <label for="totp">Authenticator code</label>
+                <input type="text" id="totp" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="verifyMfaBtn">Verify code</button>
             </div>
-            <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+
             <p class="form-hint">Only the portfolio owner can sign in.</p>
             <div id="loginStatus" class="form-status" aria-live="polite"></div>
           </form>
@@ -79,13 +91,26 @@
       const form = document.getElementById('loginForm');
       const status = document.getElementById('loginStatus');
       const btn = document.getElementById('loginBtn');
+      const mfaStep = document.getElementById('mfaStep');
+      const passwordStep = document.getElementById('passwordStep');
+      const verifyMfaBtn = document.getElementById('verifyMfaBtn');
       const show = (msg, type) => { status.textContent = msg; status.className = 'form-status show ' + (type || ''); };
 
       if (!window.sb) { show('Supabase is not configured.', 'error'); return; }
 
-      // If already logged in, go to admin
+      // If already fully logged in, go to admin
       const { data: { session } } = await window.sb.auth.getSession();
-      if (session) { window.location.href = 'admin.html'; return; }
+      if (session) {
+        const { data: aal } = await window.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal && aal.currentLevel === 'aal2') { window.location.href = 'admin.html'; return; }
+        if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+          // needs MFA verification
+          passwordStep.style.display = 'none';
+          mfaStep.style.display = 'block';
+        } else {
+          window.location.href = 'admin.html'; return;
+        }
+      }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -94,13 +119,52 @@
         if (!email || !password) { show('Please enter email and password.', 'error'); return; }
         btn.disabled = true; btn.textContent = 'Signing in...';
         show('', '');
-        const { error } = await window.sb.auth.signInWithPassword({ email, password });
+        const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
         if (error) {
           show(error.message || 'Login failed.', 'error');
           btn.disabled = false; btn.textContent = 'Sign in';
           return;
         }
+
+        // Check if MFA is required
+        const { data: aal } = await window.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+          passwordStep.style.display = 'none';
+          mfaStep.style.display = 'block';
+          show('Password verified. Enter your authenticator code.', 'success');
+          btn.disabled = false; btn.textContent = 'Sign in';
+          return;
+        }
+
         window.location.href = 'admin.html';
+      });
+
+      verifyMfaBtn.addEventListener('click', async () => {
+        const code = document.getElementById('totp').value.trim();
+        if (!code) { show('Enter the 6-digit code.', 'error'); return; }
+        verifyMfaBtn.disabled = true; verifyMfaBtn.textContent = 'Verifying...';
+        show('', '');
+        try {
+          const { data: factorsData, error: factorsErr } = await window.sb.auth.mfa.listFactors();
+          if (factorsErr) throw factorsErr;
+          const totpFactor = (factorsData.totp || []).find(f => f.status === 'verified');
+          if (!totpFactor) throw new Error('No verified TOTP factor found. Set up MFA from the dashboard first.');
+
+          const { data: challengeData, error: chErr } = await window.sb.auth.mfa.challenge({ factorId: totpFactor.id });
+          if (chErr) throw chErr;
+
+          const { error: vErr } = await window.sb.auth.mfa.verify({
+            factorId: totpFactor.id,
+            challengeId: challengeData.id,
+            code
+          });
+          if (vErr) throw vErr;
+
+          window.location.href = 'admin.html';
+        } catch (err) {
+          show(err.message || 'MFA verification failed.', 'error');
+          verifyMfaBtn.disabled = false; verifyMfaBtn.textContent = 'Verify code';
+        }
       });
     })();
   </script>

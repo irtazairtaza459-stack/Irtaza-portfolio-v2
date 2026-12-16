@@ -72,6 +72,29 @@
         <div id="messages" class="msg-list reveal">
           <div class="empty">Loading messages...</div>
         </div>
+
+        <div class="form-card reveal" style="margin-top:32px;" id="mfaSection">
+          <p class="eyebrow">Security</p>
+          <h2 style="font-size:1.6rem;">Multi-factor authentication (MFA)</h2>
+          <p class="muted" id="mfaStatusText">Checking MFA status...</p>
+          <div id="mfaEnrollArea" style="display:none; margin-top:16px;">
+            <button class="btn btn-primary btn-sm" id="startMfaBtn">Enable MFA (TOTP)</button>
+          </div>
+          <div id="mfaQrArea" style="display:none; margin-top:16px;">
+            <p class="muted" style="margin-bottom:10px;">Scan this QR code in Google Authenticator / Authy, then enter the 6-digit code.</p>
+            <img id="mfaQr" alt="MFA QR code" style="width:200px; height:200px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px;" />
+            <p class="muted" id="mfaSecret" style="margin-top:10px; font-size:0.85rem;"></p>
+            <div class="field" style="margin-top:14px; max-width:260px;">
+              <label for="mfaCode">6-digit code</label>
+              <input type="text" id="mfaCode" maxlength="6" inputmode="numeric" placeholder="123456" />
+            </div>
+            <button class="btn btn-primary btn-sm" id="confirmMfaBtn">Confirm & enable MFA</button>
+          </div>
+          <div id="mfaEnabledArea" style="display:none; margin-top:16px;">
+            <p class="muted">MFA is enabled for this account.</p>
+          </div>
+          <div id="mfaMsg" class="form-status" aria-live="polite"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -110,6 +133,11 @@
       // Auth guard
       const { data: { session } } = await window.sb.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
+      const { data: aalData } = await window.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData && aalData.nextLevel === 'aal2' && aalData.currentLevel !== 'aal2') {
+        window.location.href = 'login.html';
+        return;
+      }
       userEmailEl.textContent = session.user.email || 'admin';
 
       logoutBtn.addEventListener('click', async (e) => {
@@ -189,6 +217,61 @@
           render();
         })
         .subscribe();
+
+      // ---------- MFA (TOTP) enrollment ----------
+      const mfaStatusText = document.getElementById('mfaStatusText');
+      const mfaEnrollArea = document.getElementById('mfaEnrollArea');
+      const mfaQrArea = document.getElementById('mfaQrArea');
+      const mfaEnabledArea = document.getElementById('mfaEnabledArea');
+      const mfaMsg = document.getElementById('mfaMsg');
+      const startMfaBtn = document.getElementById('startMfaBtn');
+      const confirmMfaBtn = document.getElementById('confirmMfaBtn');
+      let currentFactorId = null;
+
+      function showMfaMsg(msg, type) { mfaMsg.textContent = msg; mfaMsg.className = 'form-status' + (msg ? ' show ' : '') + (type || ''); }
+
+      async function refreshMfaStatus() {
+        const { data, error } = await window.sb.auth.mfa.listFactors();
+        if (error) { mfaStatusText.textContent = 'Could not check MFA status: ' + error.message; return; }
+        const verified = (data.totp || []).find(f => f.status === 'verified');
+        if (verified) {
+          mfaStatusText.textContent = 'MFA is active on your account.';
+          mfaEnrollArea.style.display = 'none';
+          mfaQrArea.style.display = 'none';
+          mfaEnabledArea.style.display = 'block';
+        } else {
+          mfaStatusText.textContent = 'MFA is not enabled yet. Add an authenticator app for extra security.';
+          mfaEnrollArea.style.display = 'block';
+          mfaEnabledArea.style.display = 'none';
+        }
+      }
+
+      startMfaBtn.addEventListener('click', async () => {
+        startMfaBtn.disabled = true;
+        showMfaMsg('', '');
+        const { data, error } = await window.sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Portfolio Admin' });
+        if (error) { showMfaMsg(error.message, 'error'); startMfaBtn.disabled = false; return; }
+        currentFactorId = data.id;
+        document.getElementById('mfaQr').src = data.totp.qr_code;
+        document.getElementById('mfaSecret').textContent = 'Secret (manual): ' + data.totp.secret;
+        mfaQrArea.style.display = 'block';
+        mfaEnrollArea.style.display = 'none';
+      });
+
+      confirmMfaBtn.addEventListener('click', async () => {
+        const code = document.getElementById('mfaCode').value.trim();
+        if (!code || !currentFactorId) { showMfaMsg('Enter the 6-digit code.', 'error'); return; }
+        confirmMfaBtn.disabled = true;
+        const { data: chData, error: chErr } = await window.sb.auth.mfa.challenge({ factorId: currentFactorId });
+        if (chErr) { showMfaMsg(chErr.message, 'error'); confirmMfaBtn.disabled = false; return; }
+        const { error: vErr } = await window.sb.auth.mfa.verify({ factorId: currentFactorId, challengeId: chData.id, code });
+        if (vErr) { showMfaMsg(vErr.message, 'error'); confirmMfaBtn.disabled = false; return; }
+        showMfaMsg('MFA enabled successfully.', 'success');
+        mfaQrArea.style.display = 'none';
+        await refreshMfaStatus();
+      });
+
+      await refreshMfaStatus();
     })();
   </script>
 </body>
